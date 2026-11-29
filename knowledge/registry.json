@@ -127,6 +127,11 @@
       "id": "ecosystem_protocol",
       "kind": "protocol",
       "path": "docs/open-eeg-ecosystem-and-community.md"
+    },
+    {
+      "id": "neurocap_observability_protocol",
+      "kind": "protocol",
+      "path": "docs/neurocap-observability-lab-v1.md"
     }
   ],
   "claims": [
@@ -267,6 +272,18 @@
         "ecosystem_protocol"
       ],
       "limitations": "Catalog entries are authored navigation metadata; project freshness, exact upstream licenses, electrical safety, measured EEG performance and scientific evidence are not verified."
+    },
+    {
+      "id": "C-NEUROCAP-OBS-001",
+      "kind": "model_assumption",
+      "statement": "A mathematical mean-removal projection on N nominal site coefficients has dimension at most N-1 in the fictional Gaussian-distance illustration.",
+      "evidence_tier": "S0",
+      "inference_scope": "synthetic_research_only",
+      "source_ids": [
+        "neurocap_observability_protocol",
+        "clinical_boundaries"
+      ],
+      "limitations": "Not a physiological forward model, actual montage, reference circuit, numerical rank, measured signal quality or evidence of neural decoding. The code is intentionally outside the retrieval allowlist."
     }
   ]
 }
