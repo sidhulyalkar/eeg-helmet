@@ -13,7 +13,7 @@ Open http://127.0.0.1:8766/observability.html in a modern browser. Return to the
 
     node --test cad/neurocap/observability.test.mjs
 
-The tests are separate from the existing Python suite; wire them into a reviewed CI job before merge. Browser interaction, screenshots, full Python suite, OpenSCAD rendering and hardware remain unqualified in this increment.
+The tests are separate from the existing Python suite and have a dedicated Node 22 GitHub Actions workflow. Review its actual result before merge. Browser interaction, screenshots, full Python suite, OpenSCAD rendering and hardware remain unqualified in this increment.
 
 ## Model and contract
 
@@ -40,4 +40,4 @@ Keep shared sensor identifiers and frame metadata from the assembly; keep scient
 
 ## Source and evidence
 
-Local basis: [assembly workbench](neurocap-assembly-workbench-v1.md), [layout hypotheses](neurocap-sensor-layout-research-v1.md), [research contract](research-contract.md). The formula is an original toy Gaussian distance illustration, not a literature-based model of EEG. This lab introduces no physical claim and no public NeuroShield package module or agent operation. Future physical assumptions require a separate evidence-registry update and qualification.
+Local basis: [assembly workbench](neurocap-assembly-workbench-v1.md), [layout hypotheses](neurocap-sensor-layout-research-v1.md), [research contract](research-contract.md). The formula is an original toy Gaussian distance illustration, not a literature-based model of EEG. This lab introduces no physical claim and no public NeuroShield package module or agent operation. The mathematical bound is registered as C-NEUROCAP-OBS-001 via this protocol; the source files are cad/neurocap/observability.mjs and cad/neurocap/observability.test.mjs, which remain outside the deliberately narrow retrieval allowlist. Future physical assumptions require separate qualification.
