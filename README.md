@@ -6,6 +6,10 @@
 
 [Start here for researchers](docs/START_HERE.md) · [Build an EEG research headset](docs/eeg-headwear-build-guide.md) · [CAD + XERJ toolchain](docs/cad-and-retrieval-toolchain.md) · [Scientific architecture](docs/SCIENTIFIC_ARCHITECTURE.md) · [Evidence contract](docs/research-contract.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
+## Interactive research notebooks
+
+Explore the [notebook laboratory](notebooks/README.md) for hands-on synthetic EEG/EMG, numerical mechanics, electrode observability, reference modeling and the open EEG ecosystem. All examples retain the S0 evidence ceiling; no personal recordings, clinical models or devices are required.
+
 ## Run in five minutes
 
 Python 3.10+; no third-party runtime dependencies. From the repository root:

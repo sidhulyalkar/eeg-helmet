@@ -1,0 +1,8 @@
+# Optional teaching environment; the core package has no runtime dependencies.
+numpy>=1.26,<3
+matplotlib>=3.8,<4
+jupyterlab>=4.2,<5
+ipywidgets>=8.1,<9
+ipykernel>=6.29,<7
+nbformat>=5.10,<6
+nbclient>=0.10,<1
