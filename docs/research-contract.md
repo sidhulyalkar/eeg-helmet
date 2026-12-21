@@ -41,6 +41,8 @@ This repository remains **S0**, even if a V0.2 numerical step-size report passes
 
 CSV validator expects: `time_s,head_ax_m_s2,head_ay_m_s2,head_az_m_s2,head_gx_rad_s,head_gy_rad_s,head_gz_rad_s`.
 
+The [shower cap phantom](shower-cap.md) extends the synthetic neural workflow with an independent S0 stress test. Its JSON contains simulated microvolt traces and invented quality flags only. It is separate from the session ingestion contract.
+
 ## Future neurOS interface
 
 One versioned `NeuralEvent` adapter should convert validated, *consented* neural timeseries and preprocessing provenance to separate analysis jobs. neurOS can handle session lineage, frozen evaluation splits, signal quality metrics and calibration while the helmet workbench owns impact kinematics and CAD design. Do not feed simulated brain response proxies as biological ground-truth labels.

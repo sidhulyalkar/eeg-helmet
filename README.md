@@ -6,6 +6,10 @@
 
 [Start here for researchers](docs/START_HERE.md) · [Build an EEG research headset](docs/eeg-headwear-build-guide.md) · [CAD + XERJ toolchain](docs/cad-and-retrieval-toolchain.md) · [Scientific architecture](docs/SCIENTIFIC_ARCHITECTURE.md) · [Evidence contract](docs/research-contract.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
+## Shower cap phantom
+
+[Explore the cap design and evaluation protocol](docs/shower-cap.md). Generate a standalone signal lab with `python -m neuroshield.shower --out ../shower.html` after installation. Synthetic only. No wearable or wet-use authorization.
+
 ## Run in five minutes
 
 Python 3.10+; no third-party runtime dependencies. From the repository root:

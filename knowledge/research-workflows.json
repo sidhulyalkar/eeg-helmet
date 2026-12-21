@@ -139,11 +139,13 @@
       "example_command": "python -m neuroshield synthetic-session --out ../session-SYNTHETIC.json",
       "code": [
         "src/neuroshield/signals.py",
+        "src/neuroshield/shower.py",
         "src/neuroshield/session.py",
         "src/neuroshield/ingestion.py",
         "src/neuroshield/privacy.py"
       ],
       "tests": [
+        "tests/test_shower.py",
         "tests/test_core.py",
         "tests/test_qualification.py"
       ],
