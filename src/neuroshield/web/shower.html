@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shower cap · NeuroShield</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1170px;background:#0a1922;color:#eff8f7;font:16px/1.5 system-ui}
+header,nav,.stats{display:flex;flex-wrap:wrap;gap:10px}header{justify-content:space-between;letter-spacing:2px;font:13px monospace;color:#83e6cd}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.04em;margin:32px 0 0}
+p,small{color:#b1c8ce}button,article,section{background:#102732;color:inherit;border:1px solid #294550;border-radius:12px;padding:16px}
+button{padding:9px 14px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#82e4cc;color:#09242c}
+.stats{margin:20px 0}article{flex:1;min-width:145px}b{display:block;font-size:24px;color:#83e6cd}
+main{display:grid;grid-template-columns:2fr 1fr;gap:12px}svg{width:100%;display:block}text{font:14px monospace;fill:#bfd7df}
+@media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<header>NEUROSHIELD / 01 <span>S0 · SYNTHETIC ONLY</span></header>
+<h1>Shower cap signal lab</h1>
+<p>Can a known 10 Hz tone survive spray? Compare one-second phantom trials at 250 Hz.</p>
+<nav aria-label="Condition"></nav>
+<div class="stats" aria-live="polite">
+<article>Injected · O-R<b id="truth"></b></article><article>Raw · O-R<b id="raw"></b></article>
+<article>After subtraction<b id="result"></b></article><article>Window<b id="gate"></b></article></div>
+<main><section>Posterior channel and spray reference
+<svg viewBox="0 0 640 336" id="chart" role="img" aria-label="Raw, spray witness and residual waveforms"></svg>
+<small id="scale"></small></section>
+<section>Contact map · kΩ
+<svg viewBox="0 0 300 290" role="img" aria-label="Head seen from above, nose at top">
+<path d="M130 34L150 9L170 34" fill="none" stroke="#8baeb9"/>
+<ellipse cx="150" cy="150" rx="110" ry="120" fill="#0a1922" stroke="#508296"/>
+<g id="pads"></g></svg><small id="status"></small></section></main>
+<p id="note"></p>
+<small>Illustrative thresholds only. A retained window can contain interference. No human recordings or safety assessment.</small>
+<script>
+const data=/*BLOCKS*/null;
+const el=id=>document.getElementById(id), uv=x=>x.toFixed(2)+' µV';
+function show(i){
+ const b=data.blocks[i], bad=b.flags.length>0;
+ document.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
+ el('truth').textContent=uv(b.truth_uv);el('raw').textContent=uv(b.raw_uv);
+ el('result').textContent=bad?'Withheld':uv(b.accepted_uv);
+ el('gate').textContent=bad?'Reject':'Retain';el('gate').style.color=bad?'#ffb780':'#83e6cd';
+ el('note').textContent=bad?'Rejected for '+b.flags.join(', ')+'. Raw traces remain available for inspection.':
+ 'Subtracting 0.85 × the spray reference changes absolute error from '+uv(Math.abs(b.raw_uv-b.truth_uv))+' to '+uv(Math.abs(b.accepted_uv-b.truth_uv))+'.';
+ const rows=[b.traces_uv[5],b.witness_uv,b.residual_uv], span=Math.max(25,Math.ceil(Math.max(...rows.flat().map(Math.abs))/25)*25);
+ el('chart').innerHTML=rows.map((row,j)=>{
+ const y=63+j*100;
+ return '<text x="5" y="'+(y-42)+'">'+['O-R raw','Spray witness','Residual · inspection only'][j]+'</text><path stroke="#35505a" d="M5 '+y+'h625"/><polyline fill="none" stroke="'+['#81e7ce','#ffb780','#9ab6ff'][j]+'" points="'+row.map((v,k)=>(5+k*2.5)+','+(y-38*v/span)).join(' ')+'"/>';
+ }).join('')+'<text x="5" y="330">0 ms</text><text x="562" y="330">996 ms</text>';
+ el('scale').textContent='Shared scale ±'+span+' µV per trace';
+ el('pads').innerHTML=data.sites.map((name,k)=>'<g transform="translate('+(k%2?195:105)+' '+(78+72*Math.floor(k/2))+')"><circle r="30" fill="'+(b.contact_kohm[k]>100?'#824528':'#184b52')+'"/><text text-anchor="middle" y="-3">'+name+'</text><text text-anchor="middle" y="15">'+b.contact_kohm[k]+'</text></g>').join('');
+ el('status').textContent='Motion '+b.motion_peak_g.toFixed(2)+' g · Seal alarm '+(b.seal_alarm?'on':'off')+' · Seed '+b.seed;
+}
+if(data){data.blocks.forEach((b,i)=>{const x=document.createElement('button');x.textContent=b.case;x.onclick=()=>show(i);document.querySelector('nav').append(x)});show(0)}
+else el('note').textContent='Generate this report with python -m neuroshield.shower --out demo.html';
+</script></html>

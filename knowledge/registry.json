@@ -4,6 +4,16 @@
   "authority_policy": "Curated navigational map only; no clinical inference, no verified helmet safety, no evidence promotion without independent review",
   "sources": [
     {
+      "id": "shower",
+      "kind": "code",
+      "path": "src/neuroshield/shower.py"
+    },
+    {
+      "id": "shower_protocol",
+      "kind": "protocol",
+      "path": "docs/shower-cap.md"
+    },
+    {
       "id": "physics",
       "kind": "code",
       "path": "src/neuroshield/physics.py"
@@ -175,6 +185,8 @@
       "inference_scope": "synthetic_research_only",
       "source_ids": [
         "synthetic_signals",
+        "shower",
+        "shower_protocol",
         "session_contract"
       ],
       "limitations": "There are no real neural measurements, diagnostic classifiers, human datasets or validated EEG biomarkers."
