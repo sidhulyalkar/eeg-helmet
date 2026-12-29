@@ -24,7 +24,48 @@ td,th{padding:9px;border-bottom:1px solid #e1e9ea}th:first-child,td:first-child{
 td button{border:none;background:transparent;padding:3px;color:#076e66;text-decoration:underline}footer{margin-top:18px}
 @media(max-width:840px){main{display:flex;flex-direction:column-reverse;gap:0}aside svg{height:285px}section,aside{padding:15px}nav button{font-size:13px;padding:7px}#contacts{grid-template-columns:repeat(3,1fr)}#timeline{gap:0}.stats div{min-width:42%}#chart text{font-size:21px}}
 </style>
-<header>NEUROSHIELD &nbsp; / &nbsp; SIGNAL LAB <span>02 &nbsp; · &nbsp; S0 SYNTHETIC PHANTOM</span></header>
+<header>NEUROSHIELD &nbsp; / &nbsp; SIGNAL LAB <span>03 &nbsp; · &nbsp; S0 SYNTHETIC PHANTOM</span></header>
+<div class="row" style="margin-top:20px;justify-content:flex-start">
+<button id="dryTab" aria-pressed="true">Dry liner &amp; isolation</button>
+<button id="wetTab" aria-pressed="false">Spray &amp; replay</button>
+</div>
+<div id="dryLab">
+<h1>Dry liner lab</h1>
+<p>Explore the six-site carrier, then test whether a noise sensor also picks up the signal we want to keep.</p>
+<main>
+<aside>
+<div class="row"><h2>Carrier map</h2><small>TOP VIEW</small></div>
+<svg viewBox="-130 -132 260 264" role="img" aria-label="Dry liner site layout with two rails and three transverse bands">
+<ellipse rx="94" ry="110" fill="#173f4e" stroke="#548796" stroke-width="6"/>
+<path d="M-38 -100V100M38 -100V100M-70 -66H70M-91 16H91M-68 68H68" fill="none" stroke="#367f80" stroke-width="19" stroke-linecap="round"/>
+<path d="M0 -103v-13" stroke="#ffb857" stroke-width="6"/>
+<g id="locations"></g>
+</svg>
+<label>Inspect site <select id="site" style="color:#173f4e"></select></label>
+<p id="coords"></p><small>Nominal centers in mm · front at top. Bands are schematic. Contact pressure and fit remain unknown.</small>
+</aside>
+<section>
+<div class="row"><h2>Isolation challenge</h2><select id="path" aria-label="Noise sensor path"></select></div>
+<p id="scenario"></p>
+<div class="stats">
+<div>Trials<b id="trials"></b></div><div>Pass before<b id="before"></b></div>
+<div>Pass both<b id="both"></b></div><div>Missed after both<b id="missed"></b></div>
+</div>
+<div class="row"><h2>Source-only response</h2><small id="trialSeed"></small></div>
+<div class="legend"><span><i style="background:#11766e"></i>Before</span><span><i style="background:#536abb"></i>After</span><span>Dashed line · 1 µV limit</span></div>
+<svg id="bars" viewBox="0 0 540 178" role="img" aria-label="Witness amplitude before and after each challenge"></svg>
+<div id="verdict" role="status"></div>
+<p id="risk"></p>
+</section>
+</main>
+<section>
+<h2>What escapes the checks?</h2>
+<p>Median absolute error at 10 Hz in µV. Diagnostic subtraction shows what would happen even on rejected trials. A miss is a retained estimate with error above 1 µV.</p>
+<div class="scroll"><table><thead><tr><th>Path</th><th>Raw</th><th>Diagnostic subtraction</th><th>Pass both</th><th>Misses before</th><th>Misses after both</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+<p>The same 12 µV test source and 4 µV vibration overlap at 10 Hz. Before and after each trial, the fixture tests silence, source alone and vibration alone at 7, 10 and 17 Hz. Only a phantom provides known source truth.</p>
+</section>
+</div>
+<div id="wetLab" hidden>
 <h1>Shower cap EEG</h1>
 <p>Can a cap separate a 10 Hz test signal from water striking its shell? Select a condition to inspect the evidence.</p>
 <nav aria-label="Test condition"></nav>
@@ -69,13 +110,13 @@ td button{border:none;background:transparent;padding:3px;color:#076e66;text-deco
 <p>O-R amplitude error in µV across matched trials. Lower is better. A dash means every trial was rejected. Review flags remain in this comparison to expose failures.</p>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Retained</th><th>Review</th><th>Raw</th><th>Fixed</th><th>Calibrated</th></tr></thead><tbody></tbody></table></div>
 </section>
-<footer><small id="seed"></small><p>Simulated signals only. Retention does not establish neural origin. No human testing or wet-use qualification.</p></footer>
+</div><footer><small id="seed"></small><p>Simulated signals only. Retention does not establish neural origin. No human testing or wet-use qualification.</p></footer>
 <script>
 const data=/*BLOCKS*/null;
 const el=id=>document.getElementById(id), fmt=x=>x==null?'—':x.toFixed(2);
 let selected=0;
 function table(){
- const metric=el('metric').value, body=document.querySelector('tbody');
+ const metric=el('metric').value, body=document.querySelector('#wetLab tbody');
  body.replaceChildren();
  data.blocks.forEach((b,i)=>{
   const r=data.benchmark[b.case],tr=body.insertRow(),btn=document.createElement('button');
@@ -128,4 +169,55 @@ if(data){
  el('seed').textContent='Initial seed '+data.blocks[0].seed+' · '+data.schema;
  show(data.blocks.findIndex(b=>b.case==='Delayed spray'));timeline();
 }else el('note').textContent='Generate this report with python -m neuroshield.shower --out demo.html';
+const descriptions={
+ 'Isolated':'The witness measures vibration alone. This is the favorable control.',
+ 'Persistent leak':'Half the source reaches the witness throughout the experiment.',
+ 'Phase reversal':'The leaked source reverses polarity during evaluation. Subtraction can amplify the target.',
+ 'Late leak':'The witness becomes contaminated after the first sweep and stays contaminated.',
+ 'Transient leak':'The witness is contaminated only during evaluation. Both checks see a clean path.',
+ 'Disconnected':'The witness reports only sensor noise. The vibration challenge should expose the disconnection.'
+};
+function switchLab(dry){
+ el('dryLab').hidden=!dry;el('wetLab').hidden=dry;
+ el('dryTab').setAttribute('aria-pressed',dry);el('wetTab').setAttribute('aria-pressed',!dry);
+}
+function locate(){
+ const sites=data.liner.layout.sites,active=sites[el('site').selectedIndex];
+ el('locations').innerHTML=sites.map(s=>{
+  const [x,y]=s.xyz_mm;
+  return '<g transform="translate('+x+' '+(-y)+')"><circle r="17" fill="'+(s===active?'#ffc676':'#bdece3')+'"/><text text-anchor="middle" y="4" style="fill:#123641">'+s.label+'</text></g>';
+ }).join('');
+ el('coords').textContent=active.xyz_mm.map((v,k)=>'XYZ'[k]+' '+v.toFixed(1)).join('  ·  ');
+}
+function isolation(){
+ const name=el('path').value,r=data.liner.paths[name],t=r.trials[0];
+ el('scenario').textContent=descriptions[name];
+ for(const [id,key] of Object.entries({trials:'total',before:'retained',both:'audited',missed:'missed_audited'}))el(id).textContent=r[key];
+ el('trialSeed').textContent='First trial · seed '+t.seed;
+ const bars=Object.keys(t.checks).map((hz,i)=>{
+  const y=14+i*52;
+  return '<text x="0" y="'+(y+20)+'">'+hz+' Hz</text>'+[t.checks,t.post].map((s,j)=>{
+   const val=s[hz].source,w=val*55;
+   return '<rect x="66" y="'+(y+17*j)+'" width="'+w+'" height="12" rx="3" fill="'+(j?'#536abb':'#11766e')+'"/><text x="'+(73+w)+'" y="'+(y+11+17*j)+'">'+fmt(val)+'</text>';
+  }).join('');
+ }).join('');
+ el('bars').innerHTML=bars+'<path d="M121 0V164" stroke="#ac5b29" stroke-dasharray="4 4"/>';
+ el('verdict').textContent='Before: '+(t.flags.join(', ')||'pass')+' · After: '+(t.post_flags.join(', ')||'pass');
+ el('risk').textContent=r.missed_audited?'Both checks miss contamination. The source is distorted during the interval.':r.audited===0?'No estimate survives both checks. Diagnostic amplitudes remain available for review.':'No error above 1 µV survived both checks in this run.';
+ const body=el('auditRows');body.replaceChildren();
+ for(const [key,v] of Object.entries(data.liner.paths)){
+  const row=body.insertRow(),btn=document.createElement('button');
+  btn.textContent=key;btn.onclick=()=>{el('path').value=key;isolation();el('path').focus()};
+  row.insertCell().append(btn);row.classList.toggle('active',name===key);
+  for(const x of [fmt(v.raw_error),fmt(v.diagnostic_error),v.audited+'/'+v.total,v.missed,v.missed_audited])row.insertCell().textContent=x;
+ }
+}
+if(data){
+ el('dryTab').onclick=()=>switchLab(true);el('wetTab').onclick=()=>switchLab(false);
+ for(const site of data.liner.layout.sites)el('site').add(new Option(site.label));
+ for(const key of Object.keys(data.liner.paths))el('path').add(new Option(key));
+ el('path').value='Transient leak';el('site').value='O-R';
+ el('path').onchange=isolation;el('site').onchange=locate;
+ locate();isolation();
+}else switchLab(false);
 </script></html>

@@ -23,9 +23,47 @@ Open the generated HTML offline. The web file in source is a template. The optio
 
 Dimensions are nominal packaging allowances in mm. The ellipsoid has semi-axes 84, 100 and 104. No anthropometry, compression, seam, wiring clearances, tolerances or fluid dynamics are solved.
 
+## Revision 3 • dry liner and noise sensor isolation
+
+Open **Dry liner & isolation** for the carrier and controlled tests. **Spray & replay** preserves the revision 2 study. The combined JSON schema is `shower.phantom.v3`. Existing block, benchmark and session fields retain their meaning. The new `liner` object carries site coordinates and path trials.
+
+### Shared mechanical interface
+
+    openscad -D 'platform="dry"' -D 'view="carrier"' -D 'show_coordinates=true' -o ../dry.stl cad/shower-phantom.scad
+    openscad -D 'platform="dry"' -D 'view="section"' -o ../dry-section.stl cad/shower-phantom.scad
+
+The dry carrier replaces the continuous inner dome with two longitudinal rails, three crossbars, a lower band, six insert collars, lateral mounting envelopes and an anterior index. It always uses the finger concept. The covered configuration keeps the original dome and inner lips. These are alternative carriers sharing nominal positions and recorder volume. They do not mechanically snap together. Select `platform="covered"` to restore the outer shell, leak indicators and shell sensor. The dry CAD omits the shell sensor. The isolation study represents a separate test fixture for candidate witness placements.
+
+The default rails are 22 mm wide. Explore 18–28 mm in CAD. X increases toward the right label, Y toward the anterior index, Z toward the crown. The site angles are −47°, 10° and 49° about X after ±25° about Y on a unit sphere scaled to the phantom radii. The minimum nominal center spacing is 61.10 mm for the default 84 × 100 × 104 mm semi-axes. Use `show_coordinates=true` to compare the echoed centers with `liner.layout.sites` at default dimensions. The dashboard does not import modified CAD dimensions. Agreement between the formulas checks layout conventions only. Mechanical fit, material strain, retention, pressure, dry impedance, signal yield and tolerances remain unmeasured.
+
+### Can a preflight test stop destructive subtraction?
+
+[Isolation model](../src/neuroshield/liner.py) · [Common calibration](../src/neuroshield/phantom_signal.py) · [Regression tests](../tests/test_liner.py)
+
+A witness is a separate sensor intended to pick up vibration alone. For each synthetic path and seed, sweep 7, 10 and 17 Hz before and after an independent combined trial. Each sweep measures silence, source alone and vibration alone. The screen receives measured amplitudes only. At every frequency require a quiet witness and source-only witness at or below 1 µV, a raw source response of 10–14 µV and vibration-only witness response of 3–5 µV. Incomplete sweeps and invalid numeric results fail. These illustrative thresholds were chosen around the simulated drives. They do not qualify a real sensor.
+
+The combined one-second test mixes a 12 µV source and 4 µV disturbance at 10 Hz with random relative phase and independent Gaussian noise of 1 µV standard deviation per channel. The nominal witness observes the disturbance. Leakage adds half the source amplitude to that witness. The disconnected control retains sensor noise. Matched seeds keep raw data identical across paths. The independent broadband calibration supplies the subtraction gain and lag. The simulator computes diagnostic subtraction even on excluded trials to show its potential cost.
+
+| Path, seeds 42–65 | Passed first sweep | Passed both | Errors above 1 µV among those passing both |
+| --- | ---: | ---: | ---: |
+| Isolated | 24 | 24 | 0 |
+| Persistent leak | 0 | 0 | — |
+| Reversed leakage phase at evaluation | 0 | 0 | — |
+| Leak begins after preflight and persists | 24 | 0 | — |
+| Leak only during the combined trial | 24 | 24 | 24 |
+| Disconnected | 0 | 0 | — |
+
+**Interpretation.** The transient and isolated cases have identical pre- and post-sweeps by construction. Any rule restricted to those inputs must make the same decision for both. With the transient leak, median absolute error rises from 2.63 µV raw to 6.02 µV after subtraction. With isolation the corrected median error is 0.11 µV. These are outcomes of a known mixture model. They give no estimate of real failure prevalence.
+
+In each trial, `flags` controls the preflight-only result `released_uv`. For a retrospective decision, also require empty `post_flags`. The dashboard shows both denominators. Zero misses with zero accepted trials supplies no evidence of accuracy. `diagnostic_uv` is restricted to phantom inspection. Neither sweep can establish the origin of a signal during the intervening interval.
+
+### Next decision
+
+Prioritize a dry phantom comparison of two independent witness placements with simultaneous observation. Compare each witness, their disagreement and no subtraction. Include shared contamination as a negative control because two sensors can agree and still be wrong. Freeze the decision rule before changing the fixture, sweep frequency and source level. Report missed distortion and retained duration together. Preserve raw data and withhold uncertain corrections. Defer a powered wet prototype and all human testing.
+
 ## Revision 2 • what breaks under changing conditions?
 
-The default report runs 13 conditions over 24 paired seeds (42–65). Use `--repeats 1` through `--repeats 100` to change the trial count. HTML and JSON share the same payload, identified by `shower.phantom.v2`. The interactive assembly is a schematic. Open the SCAD file to review spatial relationships.
+The default report runs 13 conditions over 24 paired seeds (42–65). Use `--repeats 1` through `--repeats 100` to change the trial count. The original revision 2 payload is included in the combined report. The interactive assembly is a schematic. Open the SCAD file to review spatial relationships.
 
 | Condition | Median raw error | Fixed subtraction | Pilot calibration | Interpretation |
 | --- | ---: | ---: | ---: | --- |

@@ -4,6 +4,16 @@
   "authority_policy": "Curated navigational map only; no clinical inference, no verified helmet safety, no evidence promotion without independent review",
   "sources": [
     {
+      "id": "liner",
+      "kind": "code",
+      "path": "src/neuroshield/liner.py"
+    },
+    {
+      "id": "liner_tests",
+      "kind": "test",
+      "path": "tests/test_liner.py"
+    },
+    {
       "id": "shower",
       "kind": "code",
       "path": "src/neuroshield/shower.py"
@@ -185,13 +195,15 @@
     {
       "id": "C-NEURAL-001",
       "kind": "implementation",
-      "statement": "EEG and EMG streams are synthetic. The shower phantom compares fixed and pilot-calibrated subtraction and simulates a latched ingress alarm.",
+      "statement": "EEG and EMG streams are synthetic. The shower phantom compares fixed and pilot-calibrated subtraction and simulates a latched ingress alarm. The dry liner benchmark tests independent pre- and post-trial witness isolation sweeps.",
       "evidence_tier": "S0",
       "inference_scope": "synthetic_research_only",
       "source_ids": [
         "synthetic_signals",
         "shower",
         "shower_protocol",
+        "liner",
+        "liner_tests",
         "shower_regression",
         "session_contract"
       ],

@@ -7,8 +7,9 @@ from pathlib import Path
 from random import Random
 from statistics import correlation, median, stdev
 
-HZ = 250
-SITES = ("F-L", "F-R", "P-L", "P-R", "O-L", "O-R")
+from .liner import study
+from .phantom_signal import HZ, SITES, calibrate, delay, fixture, tone_uv
+
 # spray scale, motion scale, bridge fraction, open site, seal alarm, target on
 CASES = {
     "Dry": (0, 0, 0, False, False, True),
@@ -25,21 +26,6 @@ CASES = {
     "Witness loss": (1, 0.15, 0, False, False, True),
     "Silent phantom": (1, 0.15, 0, False, False, False),
 }
-
-
-def tone_uv(samples, hz=10):
-    """Peak amplitude at an integer frequency in a one-second block."""
-    return (
-        2
-        * abs(
-            sum(
-                v * complex(math.cos(a), math.sin(a))
-                for i, v in enumerate(samples)
-                for a in [math.tau * hz * i / HZ]
-            )
-        )
-        / HZ
-    )
 
 
 def screen(traces, kohm, motion, alarm):
@@ -66,42 +52,6 @@ def screen(traces, kohm, motion, alarm):
     elif correlation(*traces[-2:]) > 0.995:
         flags.append("possible bridge")
     return flags
-
-
-def delay(values, lag):
-    """Causal shift with a silent prefix, never wrap the end into the start."""
-    if not 0 <= lag < len(values):
-        raise ValueError("invalid lag")
-    return [0.0] * lag + values[: len(values) - lag]
-
-
-def calibrate(pilot, measured):
-    """Fit a single path using a separate source-off broadband fixture run."""
-    if (
-        len(pilot) != HZ
-        or len(measured) != HZ
-        or not all(map(math.isfinite, pilot + measured))
-    ):
-        raise ValueError("invalid calibration")
-    errors = []
-    for lag in range(9):
-        x = delay(pilot, lag)
-        energy = sum(v * v for v in x)
-        if energy <= 0:
-            raise ValueError("missing excitation")
-        gain = sum(a * b for a, b in zip(x, measured)) / energy
-        errors.append(
-            (sum((a * gain - b) ** 2 for a, b in zip(x, measured)), lag, gain)
-        )
-    _, lag, gain = min(errors)
-    return lag, gain
-
-
-def fixture(seed, lag):
-    rng = Random(f"pilot/{seed}")
-    pilot = [rng.gauss(0, 6) for _ in range(HZ)]
-    measured = [v + rng.gauss(0, 2) for v in delay(pilot, lag)]
-    return calibrate(pilot, measured)
 
 
 def differences(trace):
@@ -256,7 +206,8 @@ def experiment(seed, repeats=24):
         "Target in witness": replay(contamination, seed),
     }
     return dict(
-        schema="shower.phantom.v2",
+        schema="shower.phantom.v3",
+        liner=study(seed, repeats),
         tier="S0",
         synthetic=True,
         sample_hz=HZ,
