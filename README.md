@@ -8,7 +8,7 @@
 
 ## Shower cap phantom
 
-[Explore the cap design and evaluation protocol](docs/shower-cap.md). Generate a standalone signal lab with `python -m neuroshield.shower --out ../shower.html` after installation. Synthetic only. No wearable or wet-use authorization.
+[Explore the cap design and evaluation protocol](docs/shower-cap.md). Compare 13 conditions, three-minute fault replays and calibration errors across matched synthetic trials. Generate a standalone signal lab with `python -m neuroshield.shower --out ../shower.html` after installation. Synthetic only. No wearable or wet-use authorization.
 
 ## Run in five minutes
 

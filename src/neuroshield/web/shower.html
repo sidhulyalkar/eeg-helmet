@@ -2,52 +2,130 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shower cap · NeuroShield</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1170px;background:#0a1922;color:#eff8f7;font:16px/1.5 system-ui}
-header,nav,.stats{display:flex;flex-wrap:wrap;gap:10px}header{justify-content:space-between;letter-spacing:2px;font:13px monospace;color:#83e6cd}
-h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.04em;margin:32px 0 0}
-p,small{color:#b1c8ce}button,article,section{background:#102732;color:inherit;border:1px solid #294550;border-radius:12px;padding:16px}
-button{padding:9px 14px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#82e4cc;color:#09242c}
-.stats{margin:20px 0}article{flex:1;min-width:145px}b{display:block;font-size:24px;color:#83e6cd}
-main{display:grid;grid-template-columns:2fr 1fr;gap:12px}svg{width:100%;display:block}text{font:14px monospace;fill:#bfd7df}
-@media(max-width:740px){main{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:auto;max-width:1300px;padding:30px 4vw 60px;background:#eff3f3;color:#193342;font:15px/1.5 system-ui,sans-serif}
+header,.row,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bfcfce;padding-bottom:16px;font-weight:720}small,.micro,header span{font:12px/1.5 ui-monospace,monospace;color:#516875}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.1;margin:26px 0 8px}h2{font-size:19px;letter-spacing:-.025em;margin:0}p{margin:8px 0 18px;color:#435d68}
+section,aside{padding:22px;border:1px solid #d5dfdf;border-radius:18px;background:white;min-width:0;margin-top:16px}
+main{display:grid;grid-template-columns:1fr 2.1fr;gap:16px}aside{background:#102f3c;color:white;display:flex;flex-direction:column;justify-content:space-between}
+aside p,aside small{color:#c4d8dc}aside svg{max-height:346px}button,select{cursor:pointer;font:inherit;border-radius:9px;border:1px solid #c7d6d9;background:white;color:inherit;padding:8px 12px}
+nav{justify-content:flex-start;gap:6px}button[aria-pressed=true],button:hover{background:#116d66;color:white;border-color:#116d66}
+aside button{color:white;background:transparent;border-color:#53818b}button:focus-visible,select:focus-visible{outline:3px solid #e18b31}
+.stats{margin:18px 0;align-items:stretch;gap:8px}.stats div{flex:1;min-width:90px;background:#f1f6f6;padding:12px;border-radius:10px;font-size:13px}
+b{display:block;font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+svg{width:100%;display:block}text{font:13px monospace;fill:currentColor}
+#gate{font-weight:700;color:#006b60}#gate.warn{color:#a44419}#note{border-left:3px solid #eeaa56;padding:6px 12px;background:#fff8ef;margin-bottom:0}
+#contacts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font:12px monospace;margin:14px 0}
+#contacts span{padding:6px;background:#e9f3f2;border-radius:5px}
+#timeline{display:flex;gap:1px;height:30px;margin:18px 0 4px}#timeline i{flex:1}#timeline i:hover{outline:2px solid #122e38}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:10px 0}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:9px;border-bottom:1px solid #e1e9ea}th:first-child,td:first-child{text-align:left}tr.active{background:#ecf6f3}
+td button{border:none;background:transparent;padding:3px;color:#076e66;text-decoration:underline}footer{margin-top:18px}
+@media(max-width:840px){main{display:flex;flex-direction:column-reverse;gap:0}aside svg{height:285px}section,aside{padding:15px}nav button{font-size:13px;padding:7px}#contacts{grid-template-columns:repeat(3,1fr)}#timeline{gap:0}.stats div{min-width:42%}#chart text{font-size:21px}}
 </style>
-<header>NEUROSHIELD / 01 <span>S0 · SYNTHETIC ONLY</span></header>
-<h1>Shower cap signal lab</h1>
-<p>Can a known 10 Hz tone survive spray? Compare one-second phantom trials at 250 Hz.</p>
-<nav aria-label="Condition"></nav>
-<div class="stats" aria-live="polite">
-<article>Injected · O-R<b id="truth"></b></article><article>Raw · O-R<b id="raw"></b></article>
-<article>After subtraction<b id="result"></b></article><article>Window<b id="gate"></b></article></div>
-<main><section>Posterior channel and spray reference
-<svg viewBox="0 0 640 336" id="chart" role="img" aria-label="Raw, spray witness and residual waveforms"></svg>
-<small id="scale"></small></section>
-<section>Contact map · kΩ
-<svg viewBox="0 0 300 290" role="img" aria-label="Head seen from above, nose at top">
-<path d="M130 34L150 9L170 34" fill="none" stroke="#8baeb9"/>
-<ellipse cx="150" cy="150" rx="110" ry="120" fill="#0a1922" stroke="#508296"/>
-<g id="pads"></g></svg><small id="status"></small></section></main>
-<p id="note"></p>
-<small>Illustrative thresholds only. A retained window can contain interference. No human recordings or safety assessment.</small>
+<header>NEUROSHIELD &nbsp; / &nbsp; SIGNAL LAB <span>02 &nbsp; · &nbsp; S0 SYNTHETIC PHANTOM</span></header>
+<h1>Shower cap EEG</h1>
+<p>Can a cap separate a 10 Hz test signal from water striking its shell? Select a condition to inspect the evidence.</p>
+<nav aria-label="Test condition"></nav>
+<main>
+<aside>
+<div class="row"><h2>Cap assembly</h2><button id="toggle" aria-pressed="true">Stack layers</button></div>
+<svg viewBox="0 0 310 350" role="img" aria-label="Conceptual cutaway showing rain shell, recorder, liner and phantom">
+<defs>
+<linearGradient id="a"><stop stop-color="#387e99"/><stop offset=".5" stop-color="#b1ebf5"/><stop offset="1" stop-color="#43829b"/></linearGradient>
+<linearGradient id="b"><stop stop-color="#177e79"/><stop offset=".5" stop-color="#7ae4cf"/><stop offset="1" stop-color="#1e877e"/></linearGradient>
+<path id="dome" d="M16 95 C16 -12 212 -12 212 95 C212 140 16 140 16 95Z"/>
+</defs>
+<g transform="translate(0 204)"><use href="#dome" fill="#53707c"/><ellipse cx="114" cy="95" rx="98" ry="33" fill="#294753" stroke="#85a1ae"/></g>
+<g id="liner" transform="translate(0 139)"><use href="#dome" fill="url(#b)" fill-opacity=".85"/><ellipse cx="114" cy="95" rx="98" ry="33" fill="#0d655f" stroke="#8ff3d7"/>
+<g id="pads"></g></g>
+<g id="pod" transform="translate(0 90)"><path d="M77 76l43 -15 35 12v14l-42 16 -36 -14Z" fill="#56778e" stroke="#adc4cf"/><path d="M77 76l43 -15 35 12 -42 16Z" fill="#acccdf"/><circle cx="122" cy="93" r="3" fill="#ffd27b"/></g>
+<g id="shell"><use href="#dome" fill="url(#a)" opacity=".75"/><ellipse cx="114" cy="95" rx="100" ry="33" fill="#255e75" fill-opacity=".36" stroke="#bfebfe" stroke-width="3"/>
+<path stroke="white" opacity=".6" fill="none" d="M40 78Q55 40 101 36"/></g>
+<g id="labels" fill="#daedf3"><path d="M173 57H220M154 167H220M194 230H220M206 298H220" stroke="#b6d4db" stroke-dasharray="3 3"/>
+<text x="225" y="61">Shell</text><text x="225" y="171">Recorder</text><text x="225" y="234">Liner</text><text x="225" y="302">Phantom</text></g>
+</svg>
+<small>Concept section · schematic only</small>
+<p>Six contact islands share an inner carrier. A separate shell sensor measures vibration for subtraction.</p>
+</aside>
+<section>
+<div class="row"><h2 id="condition"></h2><span id="gate" role="status"></span></div>
+<div class="stats">
+<div>Target · µV<b id="truth"></b></div><div>Raw · µV<b id="raw"></b></div>
+<div>Fixed · µV<b id="fixed"></b></div><div>Calibrated · µV<b id="fit"></b></div></div>
+<svg viewBox="0 0 680 305" id="chart" role="img" aria-label="Raw posterior signal, spray witness and calibrated residual"></svg>
+<small id="scale"></small><div id="contacts"></div>
+<small id="status"></small><p id="note"></p>
+</section></main>
+<section>
+<div class="row"><h2>Three-minute replay</h2><select id="session" aria-label="Session"></select></div>
+<div id="timeline" role="img"></div>
+<div class="row micro"><span>0 s</span><span>60 s</span><span>120 s</span><span>180 s</span></div>
+<div class="legend"><span><i style="background:#13877c"></i>Retained ≤1 µV error</span><span><i style="background:#6456ab"></i>Retained &gt;1 µV error</span><span><i style="background:#dc9043"></i>Excluded</span><span><i style="background:#9d3549"></i>Ingress lockout</span></div>
+<div id="yieldText" role="status"></div>
+</section>
+<section><div class="row"><h2>Absolute error by condition</h2><select aria-label="Error statistic" id="metric"><option value="median">Median</option><option value="p95">95th percentile</option><option value="worst">Worst</option></select></div>
+<p>O-R amplitude error in µV across matched trials. Lower is better. A dash means every trial was rejected. Review flags remain in this comparison to expose failures.</p>
+<div class="scroll"><table><thead><tr><th>Condition</th><th>Retained</th><th>Review</th><th>Raw</th><th>Fixed</th><th>Calibrated</th></tr></thead><tbody></tbody></table></div>
+</section>
+<footer><small id="seed"></small><p>Simulated signals only. Retention does not establish neural origin. No human testing or wet-use qualification.</p></footer>
 <script>
 const data=/*BLOCKS*/null;
-const el=id=>document.getElementById(id), uv=x=>x.toFixed(2)+' µV';
-function show(i){
- const b=data.blocks[i], bad=b.flags.length>0;
- document.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
- el('truth').textContent=uv(b.truth_uv);el('raw').textContent=uv(b.raw_uv);
- el('result').textContent=bad?'Withheld':uv(b.accepted_uv);
- el('gate').textContent=bad?'Reject':'Retain';el('gate').style.color=bad?'#ffb780':'#83e6cd';
- el('note').textContent=bad?'Rejected for '+b.flags.join(', ')+'. Raw traces remain available for inspection.':
- 'Subtracting 0.85 × the spray reference changes absolute error from '+uv(Math.abs(b.raw_uv-b.truth_uv))+' to '+uv(Math.abs(b.accepted_uv-b.truth_uv))+'.';
- const rows=[b.traces_uv[5],b.witness_uv,b.residual_uv], span=Math.max(25,Math.ceil(Math.max(...rows.flat().map(Math.abs))/25)*25);
- el('chart').innerHTML=rows.map((row,j)=>{
- const y=63+j*100;
- return '<text x="5" y="'+(y-42)+'">'+['O-R raw','Spray witness','Residual · inspection only'][j]+'</text><path stroke="#35505a" d="M5 '+y+'h625"/><polyline fill="none" stroke="'+['#81e7ce','#ffb780','#9ab6ff'][j]+'" points="'+row.map((v,k)=>(5+k*2.5)+','+(y-38*v/span)).join(' ')+'"/>';
- }).join('')+'<text x="5" y="330">0 ms</text><text x="562" y="330">996 ms</text>';
- el('scale').textContent='Shared scale ±'+span+' µV per trace';
- el('pads').innerHTML=data.sites.map((name,k)=>'<g transform="translate('+(k%2?195:105)+' '+(78+72*Math.floor(k/2))+')"><circle r="30" fill="'+(b.contact_kohm[k]>100?'#824528':'#184b52')+'"/><text text-anchor="middle" y="-3">'+name+'</text><text text-anchor="middle" y="15">'+b.contact_kohm[k]+'</text></g>').join('');
- el('status').textContent='Motion '+b.motion_peak_g.toFixed(2)+' g · Seal alarm '+(b.seal_alarm?'on':'off')+' · Seed '+b.seed;
+const el=id=>document.getElementById(id), fmt=x=>x==null?'—':x.toFixed(2);
+let selected=0;
+function table(){
+ const metric=el('metric').value, body=document.querySelector('tbody');
+ body.replaceChildren();
+ data.blocks.forEach((b,i)=>{
+  const r=data.benchmark[b.case],tr=body.insertRow(),btn=document.createElement('button');
+  btn.textContent=b.case;btn.onclick=()=>{show(i);el('condition').scrollIntoView({block:'center'})};
+  tr.insertCell().append(btn);tr.classList.toggle('active',i===selected);
+  for(const v of [r.retained+'/'+r.total,r.review_count,...['raw_uv','accepted_uv','fitted_uv'].map(k=>fmt(r.error_uv[k]?.[metric]))])tr.insertCell().textContent=v;
+ });
 }
-if(data){data.blocks.forEach((b,i)=>{const x=document.createElement('button');x.textContent=b.case;x.onclick=()=>show(i);document.querySelector('nav').append(x)});show(0)}
-else el('note').textContent='Generate this report with python -m neuroshield.shower --out demo.html';
+function show(i){
+ selected=i;
+ const b=data.blocks[i], bad=b.flags.length>0;
+ document.querySelectorAll('nav button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
+ el('condition').textContent=b.case;
+ for(const [id,key] of Object.entries({truth:'truth_uv',raw:'raw_uv',fixed:'accepted_uv',fit:'fitted_uv'}))el(id).textContent=fmt(b[key]);
+ el('gate').textContent=bad?'Rejected':b.review.length?'Review':'Retained';
+ el('gate').classList.toggle('warn',bad||b.review.length>0);
+ const err=Math.abs(b.fitted_uv-b.truth_uv), raw=Math.abs(b.raw_uv-b.truth_uv);
+ el('note').textContent=bad?'Withheld because of '+b.flags.join(', ')+'. Traces are shown for inspection.':
+ (b.review.length?'Review required for '+b.review.join(', ')+'. ':'')+
+ (b.case==='Target leakage'?'The witness includes part of the target. Subtraction removes it even though the screen passes. ':
+ b.case==='Silent phantom'?'The source is off. Any remaining 10 Hz peak is interference. ':'')+
+ 'Calibration '+(err>raw?'increases':err<raw?'reduces':'leaves unchanged')+' absolute error ('+fmt(raw)+' → '+fmt(err)+' µV).';
+ const rows=[b.traces_uv[5],b.witness_uv,b.fitted_trace_uv],span=Math.max(25,Math.ceil(Math.max(...rows.flat().map(Math.abs))/25)*25);
+ el('chart').innerHTML=rows.map((row,j)=>{
+  const y=61+j*94;
+  return '<text x="4" y="'+(y-40)+'">'+['O-R raw','Spray witness','Calibrated residual'][j]+'</text><path stroke="#d0dfe2" d="M4 '+y+'h670"/><polyline fill="none" stroke-width="1.6" stroke="'+['#137c71','#b46529','#405da7'][j]+'" points="'+row.map((v,k)=>(4+670*k/249)+','+(y-34*v/span)).join(' ')+'"/>';
+ }).join('');
+ el('scale').textContent='0–996 ms  ·  ±'+span+' µV  ·  250 Hz  ·  pilot gain '+fmt(b.pilot_gain)+'  ·  lag '+4*b.pilot_lag_samples+' ms';
+ el('contacts').innerHTML=data.sites.map((name,k)=>'<span>'+name+'<br>'+b.contact_kohm[k]+' kΩ</span>').join('');
+ el('pads').innerHTML=data.sites.map((name,k)=>'<ellipse cx="'+(80+k%2*68)+'" cy="'+(74+Math.floor(k/2)*21)+'" rx="12" ry="6" stroke="#fff2bf" fill="'+(b.contact_kohm[k]>100?'#e35b43':'#ecb459')+'"/>').join('');
+ el('status').textContent='Peak motion '+fmt(b.motion_peak_g)+' g · Seal alarm '+(b.seal_alarm?'on':'off');
+ table();
+}
+function timeline(){
+ const r=data.sessions[el('session').value];
+ el('timeline').innerHTML=r.seconds.map(s=>'<i title="'+s.second+' s · '+s.case+' · '+(s.flags.join(', ')||'error '+fmt(s.error_uv)+' µV')+'" style="background:'+(s.flags.some(x=>/ingress|seal/.test(x))?'#9d3549':s.flags.length?'#dc9043':s.error_uv>1?'#6456ab':'#13877c')+'"></i>').join('');
+ el('yieldText').textContent=r.retained+' of 180 seconds retained. '+r.above_one_uv+' retained seconds exceed 1 µV error with calibration frozen at the start. '+(r.latched?'The seal alarm blocks all subsequent windows.':'The exploratory duration target is 60 seconds.');
+ el('timeline').setAttribute('aria-label',el('yieldText').textContent);
+}
+el('toggle').onclick=()=>{
+ const open=el('toggle').getAttribute('aria-pressed')!=='true';
+ el('toggle').setAttribute('aria-pressed',open);el('toggle').textContent=open?'Stack layers':'Explode layers';
+ for(const [id,y,z] of [['shell',0,170],['pod',90,140],['liner',139,191]])el(id).setAttribute('transform','translate(0 '+(open?y:z)+')');
+ el('labels').style.display=open?'':'none';
+};
+if(data){
+ data.blocks.forEach((b,i)=>{const x=document.createElement('button');x.textContent=b.case;x.onclick=()=>show(i);document.querySelector('nav').append(x)});
+ for(const name of Object.keys(data.sessions))el('session').add(new Option(name,name));
+ el('session').selectedIndex=1;el('session').onchange=timeline;el('metric').onchange=table;
+ el('seed').textContent='Initial seed '+data.blocks[0].seed+' · '+data.schema;
+ show(data.blocks.findIndex(b=>b.case==='Delayed spray'));timeline();
+}else el('note').textContent='Generate this report with python -m neuroshield.shower --out demo.html';
 </script></html>

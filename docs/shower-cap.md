@@ -17,7 +17,54 @@ After installation from the repository root, choose new output paths.
     python -m unittest discover -s tests -p test_shower.py -v
     openscad -o ../phantom.stl cad/shower-phantom.scad
 
-Open the generated HTML offline. The web file in source is a template. The optional OpenSCAD export is for visual inspection only. Adjust gap from 25 to 0 for a stacked view. Dimensions are nominal packaging allowances in mm. The ellipsoid has semi-axes 84, 100 and 104. No anthropometry, compression, seam, wiring clearances, tolerances or fluid dynamics are solved.
+Open the generated HTML offline. The web file in source is a template. The optional OpenSCAD export is for visual inspection only. Set `view` to `exploded`, `stacked`, `section`, `carrier` or `shell`. The exploded gap defaults to 29 mm. Select `tip="wick"` or `tip="fingers"` for a solid insert or a nine-finger concept. The locator holes, perimeter ring, separate pod moisture indicator and flared drip edge are spatial placeholders. Parts can float or intersect. No assembly retention is modeled.
+
+    openscad -D 'view="section"' -D 'tip="fingers"' -o ../section.stl cad/shower-phantom.scad
+
+Dimensions are nominal packaging allowances in mm. The ellipsoid has semi-axes 84, 100 and 104. No anthropometry, compression, seam, wiring clearances, tolerances or fluid dynamics are solved.
+
+## Revision 2 • what breaks under changing conditions?
+
+The default report runs 13 conditions over 24 paired seeds (42–65). Use `--repeats 1` through `--repeats 100` to change the trial count. HTML and JSON share the same payload, identified by `shower.phantom.v2`. The interactive assembly is a schematic. Open the SCAD file to review spatial relationships.
+
+| Condition | Median raw error | Fixed subtraction | Pilot calibration | Interpretation |
+| --- | ---: | ---: | ---: | --- |
+| Dry | 0.12 | 0.12 | 0.12 | No witness energy |
+| Mist | 2.21 | 0.33 | 0.15 | Favorable shared noise |
+| Delayed spray | 1.71 | 0.83 | 0.14 | Pilot sees the same six-sample delay as the test |
+| Gain drift | 3.68 | 2.12 | 1.79 | Changed gain invalidates the pilot |
+| Target leakage | 2.21 | 5.42 | 5.96 | Subtraction destroys desired signal |
+| Silent phantom | 3.18 | 0.41 | 0.20 | Residual artifact with no target |
+
+Units are µV absolute error of the O-R 10 Hz peak estimate. The simulator knows the injected amplitude. The screen and estimator do not use it. The table reports 24 retained windows per listed row. Numbers describe these assumptions only. Each trial uses the same seed across conditions, so rows are paired. Varying noise seeds does not replicate diverse heads, fixtures or users.
+
+### Two different calibration questions
+
+**Within-condition comparison.** A separate source-off simulation supplies a broadband pilot with independent noise. Search integer lags 0–8 samples (0–32 ms), estimate the least-squares gain at each lag and select the smallest squared residual. Prefix delayed samples with zeros. The simulated pilot path has unity gain and the condition's delay. The gain-drift test changes the path to 1.8 after fitting. The leakage case adds 6 µV of the target to the witness alone. The fitting procedure cannot see the test target. It can still remove it. Compare the raw, fixed and fitted estimates on identical retained trials. The 95th percentile uses nearest rank and empty groups return null.
+
+**Frozen session comparison.** Fit once at nominal lag zero and never recalibrate when the spray changes. One-second blocks contain fresh noise and restart the signal phase. This models decisions across windows, without continuous filter state. Each session starts with an independent alarm state. The controls use the same seed schedule. The session length stays at 180 seconds regardless of the benchmark repeat count.
+
+| Scenario | Retained seconds | Retained seconds over 1 µV error |
+| --- | ---: | ---: |
+| Dry baseline | 180 | 0 |
+| Spray routine | 94 | 1 |
+| Ingress at second 53 | 30 | 0 |
+| Target in witness during middle minute | 180 | 60 |
+
+The spray script repeats 30 seconds mist, 5 turn, 10 jets, 10 delayed spray and 5 lift. The ingress script replaces second 53 of that script. A seal alarm excludes that block and all later blocks even after the input clears. The final scenario alternates 60 seconds each of mist, leakage and mist. Purple windows are errors observable with phantom truth only. They remain in the retained count. They are the strongest reason to keep a separate physical reference measurement in the bench plan.
+
+### Quality and decision rules
+
+The primary screen also excludes a flat witness during motion above 0.05 g. It can miss a disconnected sensor on a stationary fixture. Two exploratory review flags use sample standard deviation below 2.5 µV for first differences of the posterior channel contrast, or absolute correlation over 0.65 between first differences of the aligned witness and calibrated residual. Both thresholds were chosen after inspecting synthetic cases. They are unvalidated. Review windows remain in the paired comparison to expose errors and are excluded from the more conservative session count. Neither rule reliably catches target leakage.
+
+JSON keys `raw_uv`, `accepted_uv` and `fitted_uv` hold raw, fixed and calibrated amplitudes respectively. Rejected windows retain diagnostic traces but corrected estimates are null. `benchmark` includes denominators, review counts, median, p95 and worst retained errors. `sessions` contains decisions, errors and reasons for each second. Do not import these simulated blocks into human data systems.
+
+### Next design decisions
+
+1. **Measure target rejection by the witness first.** On a dry instrumented phantom, independently vary the source and shell vibration. Compare a shell sensor, an electrically isolated dummy contact and no subtraction. Drive source-only, vibration-only, simultaneous and neither. Record transfer magnitude and phase across frequencies. Reject a placement if subtraction removes source energy even in still conditions.
+2. **Test mechanical isolation separately.** Cross floating versus bonded shell with wick versus flexible fingers using the same carrier envelope. Repeat fixture reseating across hair inserts. Measure contact variation, changes in the shell-to-contact transfer path and pressure distribution. A contour or tip change cannot change simulator performance until physical data support that mapping.
+3. **Keep a dry fallback.** Compare retained time and source fidelity against an equally long dry protocol. A cap that collects more contaminated minutes offers little value. Defer more channels, fNIRS, longitudinal biomarkers and real-time feedback until the wet enclosure adds reproducible value.
+4. **Treat faults as a system.** Future bench instrumentation should distinguish leak, sensor disconnection and missing samples. A persistent alarm in software demonstrates a decision rule only. No electronics are shut off by this simulator.
 
 ## Proposed architecture and prototype parts list
 
@@ -38,13 +85,13 @@ Keep the shell and electronics mechanically separate from the electrodes. Give w
 
 [Source](../src/neuroshield/shower.py) · [Dashboard](../src/neuroshield/web/shower.html) · [Tests](../tests/test_shower.py) · [Geometry](../cad/shower-phantom.scad)
 
-Each block is an independent one-second counterfactual with matched pseudorandom draws for a given seed. JSON sites index traces_uv and contact_kohm. Sample i occurs at i/250 seconds. The posterior right target is 12 µV peak at 10 Hz, or zero for the silent control. The latter retains off-frequency background. The front and rear labels are schematic, with no anatomical localization. A 15–20 Hz background, Gaussian noise, motion and a spray witness mix linearly. The witness deliberately includes 10 Hz contamination. Motion is a single synthetic axis in g. The bridge mixes the two posterior leads. Lift produces a flat trace. Ingress is an injected alarm flag. These cases do not predict spray pressure or electrode physics.
+Each block is an independent one-second counterfactual with matched pseudorandom draws for a given seed. JSON sites index traces_uv and contact_kohm. Sample i occurs at i/250 seconds. The posterior right target is 12 µV peak at 10 Hz, or zero for the silent control. The latter retains off-frequency background. The front and rear labels are schematic, with no anatomical localization. A 15–20 Hz background, Gaussian noise, motion and a spray witness mix linearly. The simulated spray drives the witness and deliberately includes 10 Hz contamination. Motion is a single synthetic axis in g. The bridge mixes the two posterior leads. Lift produces a flat trace. Ingress is an injected alarm flag. These cases do not predict spray pressure or electrode physics.
 
 The screen never sees trial identity or injected amplitude. Reject on seal alarm, malformed dimensions or nonfinite traces, contact outside (0,100] kΩ, peak motion above 1 g, excursions above 100 µV peak-to-peak, flat traces or posterior correlation above 0.995. All cutoffs are illustrative. Correlation can reject genuine shared signals and miss partial bridges. Contact readings are supplied, not estimated.
 
 For O-R, estimate peak amplitude as twice the magnitude of the 10 Hz Fourier coefficient divided by sample count. Subtract 0.85 times the witness waveform before the second estimate. The true simulated coupling is 1.0. Report null for rejected estimates and retain traces for review. This intentionally favorable shared-noise assumption says little about real electrodes. Test phase delay, changing gain and neural leakage into the witness before considering adaptive filtering.
 
-At seed 42, the silent control passes the screen with about 2.65 µV raw and 0.48 µV residual at 10 Hz despite zero target. A spectral peak alone cannot establish neural origin. The simulation does not model biological alpha, muscle, blinking, reference contamination, long-term drift or latched firmware states.
+At seed 42, the silent control passes the screen with about 2.65 µV raw and 0.48 µV residual at 10 Hz despite zero target. A spectral peak alone cannot establish neural origin. The simulation omits biological alpha, muscle, blinking, electrical reference contamination, continuous drift and physical firmware. Only the session replay latches ingress.
 
 ## Decision plan
 

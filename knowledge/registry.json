@@ -9,6 +9,11 @@
       "path": "src/neuroshield/shower.py"
     },
     {
+      "id": "shower_regression",
+      "kind": "test",
+      "path": "tests/test_shower.py"
+    },
+    {
       "id": "shower_protocol",
       "kind": "protocol",
       "path": "docs/shower-cap.md"
@@ -180,16 +185,17 @@
     {
       "id": "C-NEURAL-001",
       "kind": "implementation",
-      "statement": "Current EEG and EMG streams are generated synthetically for interface demonstrations.",
+      "statement": "EEG and EMG streams are synthetic. The shower phantom compares fixed and pilot-calibrated subtraction and simulates a latched ingress alarm.",
       "evidence_tier": "S0",
       "inference_scope": "synthetic_research_only",
       "source_ids": [
         "synthetic_signals",
         "shower",
         "shower_protocol",
+        "shower_regression",
         "session_contract"
       ],
-      "limitations": "There are no real neural measurements, diagnostic classifiers, human datasets or validated EEG biomarkers."
+      "limitations": "There are no real neural measurements, diagnostic classifiers, human datasets or validated EEG biomarkers. Simulated target leakage can evade screening. No physical leak sensor or water rating is established."
     },
     {
       "id": "C-PRIVACY-001",
